@@ -1,0 +1,20 @@
+.swiper-pagination {
+    position: relative; /* Ensure parent container has relative positioning */
+  
+    text-align: center;
+    margin-top: 50px; /* Center the bullets horizontally */
+}
+
+.swiper-pagination-bullet {
+    background-color: #ddd;
+    width: 12px;
+    height: 12px;
+    opacity: 1;
+
+    cursor: pointer;
+}
+
+.swiper-pagination-bullet-active {
+    background-color: #A2A1A1;
+    ;
+}

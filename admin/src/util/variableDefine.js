@@ -1,0 +1,9 @@
+
+const departments = [
+  { id: 1, name: "Human Resources" },
+  { id: 2, name: "Engineering" },
+  { id: 3, name: "Marketing" },
+  { id: 4, name: "Sales" },
+];
+
+module.exports = { departments };
