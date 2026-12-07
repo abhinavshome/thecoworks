@@ -19,7 +19,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body>
         {/* ✅ Google Analytics Script */}
         <Script
@@ -32,6 +32,19 @@ export default function RootLayout({
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
             gtag('config', 'G-61M9DHZ8TK');
+          `}
+        </Script>
+
+        {/* ✅ Google Tag Manager Script */}
+        <Script
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-PNZM8FMT"
+          strategy="afterInteractive"
+        />
+        <Script id="google-tag-manager" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
           `}
         </Script>
 
