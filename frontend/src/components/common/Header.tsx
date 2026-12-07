@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { Menu, X, ChevronDown, ChevronUp } from "lucide-react";
 import { FaRegUser } from "react-icons/fa6";
@@ -64,6 +64,7 @@ export default function Header() {
   const [isOpen, setIsOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [tokenGet, setTokenGet] = useState<string | null>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
   const logout = useLogout(() => setTokenGet(null));
   const handleLinkClick = () => {
     setIsOpen(false); // close sidebar after click
@@ -74,6 +75,36 @@ export default function Header() {
     const token = localStorage.getItem("userTokenSkyezSumit");
     setTokenGet(token);
   }, []);
+
+  useEffect(() => {
+    if (!openDropdown) return;
+
+    const handleClickOutside = (event: MouseEvent | TouchEvent) => {
+      if (
+        dropdownRef.current &&
+        event.target instanceof Node &&
+        !dropdownRef.current.contains(event.target)
+      ) {
+        setOpenDropdown(null);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpenDropdown(null);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("touchstart", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("touchstart", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [openDropdown]);
 
   return (
     <header className="bg-gray-950 text-white shadow-md z-50 relative">
@@ -93,13 +124,18 @@ export default function Header() {
         <nav className="hidden lg:flex space-x-6 items-center">
           {navLinks.map((link) =>
             link.children ? (
-              <div key={link.label} className="relative group">
+              <div
+                key={link.label}
+                ref={openDropdown === link.label ? dropdownRef : null}
+                className="relative group"
+              >
                 <button
                   onClick={() =>
-                    setOpenDropdown(
-                      openDropdown === link.label ? null : link.label,
+                    setOpenDropdown((prev) =>
+                      prev === link.label ? null : link.label,
                     )
                   }
+                  aria-expanded={openDropdown === link.label}
                   className="flex items-center cursor-pointer hover:text-blue-400"
                 >
                   {link.label}
@@ -115,6 +151,7 @@ export default function Header() {
                       <Link
                         key={child.label}
                         href={child.href}
+                        onClick={handleLinkClick}
                         className="block px-4 py-2 hover:bg-gray-100"
                       >
                         {child.label}
