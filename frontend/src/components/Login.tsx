@@ -86,7 +86,7 @@ export default function Login() {
                 placeholder="Email Address"
                 value={formData.email}
                 onChange={handleChange}
-                className="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full border border-gray-300 rounded-sm p-3 focus:outline-none focus:ring-2 focus:ring-[#3eb889] focus:border-[#3eb889] text-gray-900"
               />
               {errors.email && (
                 <p className="text-red-500 text-sm mt-1">{errors.email}</p>
@@ -100,7 +100,7 @@ export default function Login() {
                 placeholder="Password"
                 value={formData.password}
                 onChange={handleChange}
-                className="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full border border-gray-300 rounded-sm p-3 focus:outline-none focus:ring-2 focus:ring-[#3eb889] focus:border-[#3eb889] text-gray-900"
               />
               {errors.password && (
                 <p className="text-red-500 text-sm mt-1">{errors.password}</p>
@@ -113,7 +113,7 @@ export default function Login() {
 
             <button
               type="submit"
-              className="w-full bg-blue-600 text-white font-medium py-3 rounded-lg hover:bg-blue-700 transition disabled:opacity-50"
+              className="w-full bg-[#3eb889] text-white font-semibold py-3 rounded-sm hover:bg-[#34a077] transition disabled:opacity-50 cursor-pointer"
               disabled={loading}
             >
               {loading ? "Logging in..." : "Continue"}
@@ -122,7 +122,7 @@ export default function Login() {
             <div className="flex justify-between text-sm text-gray-600 mt-3">
               <p>
                 Don’t have an account?{" "}
-                <Link href="/list-your-space" className="text-blue-600 hover:underline">
+                <Link href="/list-your-space" className="text-[#3eb889] font-medium hover:underline">
                   Sign Up
                 </Link>
               </p>

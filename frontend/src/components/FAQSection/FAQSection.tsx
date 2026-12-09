@@ -1,87 +1,102 @@
 "use client";
 
 import { useState } from "react";
-import { FaChevronDown } from "react-icons/fa";
+import { ChevronDown } from "lucide-react";
 
 const faqs = [
   {
     question: "What is The Coworks?",
     answer:
-      "The Coworks is a community-first platform offering coworking space management tools and flexible workspace solutions for operators and members alike.",
+      "The Coworks is a workspace discovery and advisory platform offering curated coworking spaces, private offices, and managed office solutions for startups, teams, and enterprises.",
   },
   {
     question: "What services does The Coworks provide?",
     answer:
-      "We offer tools for booking desks, meeting rooms, event spaces, managing memberships, billing, analytics, and lead tracking — all in one platform.",
+      "We help teams discover, compare, and book flexible desks, private cabins, meeting rooms, and custom managed offices — with zero brokerage and dedicated offline support.",
   },
   {
     question: "Who uses The Coworks?",
     answer:
-      "Coworking space operators, hybrid workplaces, incubators, and freelancers or teams seeking flexible workspace options use The Coworks to manage and book spaces.",
+      "Startups, hybrid workplaces, growing enterprises, and freelancers seeking flexible or managed workspace options across top Indian business districts use The Coworks.",
   },
   {
-    question: "Is The Coworks just software, or do you also operate coworking spaces?",
+    question:
+      "Is The Coworks just software, or do you also connect with real spaces?",
     answer:
-      "The Coworks primarily provides the software and operational layer — enabling coworking spaces to manage operations. In some cases, we may partner with operators or integrate with real spaces.",
+      "The Coworks connects businesses directly with verified coworking operators and commercial office spaces, alongside planning tools and end-to-end tour and lease support.",
   },
   {
-    question: "How does The Coworks help with marketing and lead flow?",
+    question: "How does The Coworks help workspace partners with leads?",
     answer:
-      "The Coworks enables you to capture leads from your website (tours, bookings, inquiries), track sources, and optimize your marketing — all while keeping your domain and brand front and center. :contentReference[oaicite:2]{index=2}",
+      "The Coworks enables workspace operators to list their properties, capture qualified inquiries and tour bookings, and grow occupancy with transparent lead tracking.",
   },
   {
-    question: "Does The Coworks support multi-location or scaling?",
+    question: "Does The Coworks support multi-location or scaling teams?",
     answer:
-      "Yes. The Coworks is built to support multiple locations, scalable growth, and managing workspace operations across sites.",
+      "Yes. Whether you need seats in one city or hub-and-spoke offices across Noida, Delhi, Gurgaon, Bangalore, Mumbai, and Pune, our team helps you scale smoothly.",
   },
   {
     question: "How can I get started with The Coworks?",
     answer:
-      "You can request a demo or connect with our team via our website to explore how The Coworks fits your workspace needs, or start with a trial of our platform.",
+      "Simply search by city or workspace type above, explore curated listings, or reach out via Contact Us to get tailored quotes and guided site visits.",
   },
 ];
 
-
-
 export default function FAQSection() {
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   const toggleFAQ = (index: number) => {
     setOpenIndex(openIndex === index ? null : index);
   };
 
   return (
-    <div className="max-w-[86rem] mx-auto px-4 py-12">
-      <h2 className="lg:text-4xl md:text-3xl sm:text-2xl font-bold text-center mb-8 text-black">
-        Frequently Asked Questions
-      </h2>
+    <section className="bg-[#f8fafb] border-t border-gray-200 py-14 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-4xl mx-auto">
+        <div className="text-center mb-10">
+          <h2 className="text-2xl sm:text-3xl font-bold text-gray-900">
+            Frequently Asked Questions
+          </h2>
+          <div className="w-12 h-[3px] bg-[#3eb889] mx-auto mt-3" />
+        </div>
 
-      <div className="space-y-4">
-        {faqs.map((faq, index) => (
-          <div
-            key={index}
-            className="bg-white rounded-2xl shadow-sm shadow-blue-50 border border-gray-100 overflow-hidden"
-          >
-            <button
-              onClick={() => toggleFAQ(index)}
-              className="w-full flex justify-between items-center px-6 py-4 text-left text-lg font-medium text-gray-800 focus:outline-none"
-            >
-              {faq.question}
-              <FaChevronDown
-                className={`transform transition-transform duration-300 ${
-                  openIndex === index ? "rotate-180 text-gray-500" : "text-gray-400"
+        <div className="space-y-3">
+          {faqs.map((faq, index) => {
+            const isOpen = openIndex === index;
+            return (
+              <div
+                key={faq.question}
+                className={`bg-white rounded-md border transition-colors ${
+                  isOpen
+                    ? "border-[#3eb889] shadow-sm"
+                    : "border-gray-200 hover:border-gray-300"
                 }`}
-              />
-            </button>
+              >
+                <button
+                  type="button"
+                  onClick={() => toggleFAQ(index)}
+                  aria-expanded={isOpen}
+                  className="w-full flex justify-between items-center gap-4 px-5 py-4 text-left text-base font-semibold text-gray-900 focus:outline-none cursor-pointer"
+                >
+                  <span>{faq.question}</span>
+                  <ChevronDown
+                    className={`w-5 h-5 shrink-0 transition-transform duration-200 ${
+                      isOpen
+                        ? "rotate-180 text-[#3eb889]"
+                        : "text-gray-400"
+                    }`}
+                  />
+                </button>
 
-            {openIndex === index && (
-              <div className="px-6 pb-4 text-gray-600 text-base">
-                {faq.answer}
+                {isOpen && (
+                  <div className="px-5 pb-4 text-gray-600 text-sm sm:text-base leading-relaxed border-t border-gray-100 pt-3">
+                    {faq.answer}
+                  </div>
+                )}
               </div>
-            )}
-          </div>
-        ))}
+            );
+          })}
+        </div>
       </div>
-    </div>
+    </section>
   );
 }

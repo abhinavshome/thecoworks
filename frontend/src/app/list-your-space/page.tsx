@@ -258,7 +258,7 @@ export default function RequestedUserForm() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full bg-blue-600 text-white p-3 rounded-xl hover:bg-blue-700 transition cursor-pointer"
+          className="w-full bg-[#3eb889] text-white font-semibold p-3 rounded-sm hover:bg-[#34a077] transition cursor-pointer"
         >
           {loading ? "Submitting..." : "Let's Collaborate!"}
         </button>

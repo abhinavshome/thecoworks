@@ -12,16 +12,16 @@ const FloatingContactButtons = () => {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat on WhatsApp"
-        className="flex items-center justify-center w-14 h-14 rounded-full bg-green-500 text-white shadow-lg hover:bg-green-600 transition-colors"
+        className="flex items-center justify-center w-12 h-12 rounded-full bg-[#3eb889] text-white shadow-lg hover:bg-[#34a077] transition-colors"
       >
-        <FaWhatsapp className="w-7 h-7" />
+        <FaWhatsapp className="w-6 h-6" />
       </a>
       <a
         href={`tel:${PHONE_NUMBER}`}
         aria-label="Call us"
-        className="flex items-center justify-center w-14 h-14 rounded-full bg-gray-800 text-white shadow-lg hover:bg-gray-900 transition-colors"
+        className="flex items-center justify-center w-12 h-12 rounded-full bg-gray-900 text-white shadow-lg hover:bg-gray-800 border border-gray-700 transition-colors"
       >
-        <FaPhoneAlt className="w-6 h-6" />
+        <FaPhoneAlt className="w-5 h-5" />
       </a>
     </div>
   );

@@ -22,40 +22,46 @@ export default function TopCoworking() {
   };
 
   return (
-    <section className="max-w-7xl mx-auto py-12">
-      {/* Heading */}
-      <div className="text-center mb-8">
-        <h2 className="text-3xl font-bold">
-          <span className="relative">
-            <span className="text-2xl md:text-3xl font-bold text-gray-800">
-              Popular Cities In India
-            </span>
-          </span>
-        </h2>
-        <div className="w-16 h-[2px] bg-blue-500 mx-auto mt-3"></div>
-      </div>
+    <section className="bg-[#f8fafb] border-y border-gray-200 py-14 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto">
+        {/* Heading */}
+        <div className="text-center mb-10">
+          <h2 className="text-2xl sm:text-3xl font-bold text-gray-900">
+            Popular Cities In India
+          </h2>
+          <div className="w-12 h-[3px] bg-[#3eb889] mx-auto mt-3" />
+          <p className="text-gray-500 text-sm sm:text-base mt-3 max-w-xl mx-auto">
+            Discover top coworking hubs and managed offices across India&apos;s
+            leading business districts.
+          </p>
+        </div>
 
-      {/* Horizontal scroll on mobile, grid on larger screens */}
-      <div className="flex gap-4 overflow-x-auto sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-6 scrollbar-hide px-2">
-        {coworkingCities.map((city, index) => (
-          <div
-            key={index}
-            className="relative min-w-[250px] sm:min-w-0 rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-transform duration-300 cursor-pointer hover:scale-[1.02]"
-            onClick={() => handleCityClick(city.name)}
-          >
-            <Image
-              src={city.image}
-              alt={city.name}
-              width={500}
-              height={350}
-              className="object-cover w-full h-40"
-            />
-            <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-4">
-              <h3 className="text-white text-lg font-semibold">{city.name}</h3>
-              <p className="text-white text-sm">{city.tagline}</p>
-            </div>
-          </div>
-        ))}
+        {/* Horizontal scroll on mobile, grid on larger screens */}
+        <div className="flex gap-4 overflow-x-auto sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-5 scrollbar-hide pb-2">
+          {coworkingCities.map((city) => (
+            <button
+              type="button"
+              key={city.name}
+              onClick={() => handleCityClick(city.name)}
+              className="group relative min-w-[240px] sm:min-w-0 rounded-md overflow-hidden shadow-sm hover:shadow-md border border-gray-200 transition-all duration-300 cursor-pointer text-left"
+            >
+              <Image
+                src={city.image}
+                alt={city.name}
+                width={500}
+                height={350}
+                className="object-cover w-full h-44 group-hover:scale-105 transition-transform duration-300"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
+              <div className="absolute bottom-0 left-0 right-0 p-4">
+                <h3 className="text-white text-lg font-semibold group-hover:text-[#42be8d] transition-colors">
+                  {city.name}
+                </h3>
+                <p className="text-white/85 text-xs sm:text-sm">{city.tagline}</p>
+              </div>
+            </button>
+          ))}
+        </div>
       </div>
     </section>
   );

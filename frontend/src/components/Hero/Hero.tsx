@@ -1,132 +1,141 @@
 "use client";
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { FaBuilding, FaClipboardList } from "react-icons/fa";
-import { HiOutlineOfficeBuilding } from "react-icons/hi";
-import Typewriter from "typewriter-effect";
 
-const planTabs = [
-  {
-    label: "Coworking Office",
-    listingType: "coworking",
-    icon: <FaBuilding size={20} />,
-  },
-  {
-    label: "Office Space",
-    listingType: "office_space",
-    icon: <FaClipboardList size={20} />,
-  },
-  // {
-  //   label: "Managed Office",
-  //   listingType: "managed_office",
-  //   icon: <HiOutlineOfficeBuilding size={20} />,
-  // },
+import { useState, FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import { Search, Check, Globe, Building2, Users } from "lucide-react";
+
+const SPACE_TYPES = [
+  { label: "Coworking Space", listingType: "coworking" },
+  { label: "Office Space", listingType: "office_space" },
+] as const;
+
+const HERO_STATS = [
+  { icon: Globe, label: "10+ Cities in India" },
+  { icon: Building2, label: "1,000+ Verified Spaces" },
+  { icon: Users, label: "10,000+ Seats Delivered" },
 ];
 
 export default function HeroSection() {
-  const [activeTab, setActiveTab] = useState(planTabs[0].label);
-  const [city, setCity] = useState("Noida");
+  const [selectedTypes, setSelectedTypes] = useState<string[]>([
+    "coworking",
+    "office_space",
+  ]);
   const [searchText, setSearchText] = useState("");
   const router = useRouter();
 
-  const handleSearch = () => {
-    const selectedTab = planTabs.find((tab) => tab.label === activeTab);
-    router.push(
-      `/filters?city=${encodeURIComponent(city)}&listing_type=${
-        selectedTab?.listingType
-      }&search=${encodeURIComponent(searchText)}`,
+  const toggleSpaceType = (listingType: string) => {
+    setSelectedTypes((prev) =>
+      prev.includes(listingType)
+        ? prev.filter((item) => item !== listingType)
+        : [...prev, listingType],
     );
+  };
+
+  const handleSearch = (e: FormEvent) => {
+    e.preventDefault();
+    const params = new URLSearchParams();
+
+    if (selectedTypes.length === 1) {
+      params.set("listing_type", selectedTypes[0]);
+    }
+    const trimmed = searchText.trim();
+    if (trimmed) {
+      params.set("search", trimmed);
+    }
+
+    const queryString = params.toString();
+    router.push(queryString ? `/filters?${queryString}` : "/filters");
   };
 
   return (
     <section
-      className="relative min-h-[80vh] bg-cover bg-center text-white flex items-center justify-center px-4"
+      className="relative min-h-[520px] lg:min-h-[580px] bg-cover bg-center flex items-center"
       style={{ backgroundImage: "url('/sliderImg/slider5.jpeg')" }}
     >
-      <div className="absolute inset-0 z-0 bg-black/50" />
+      <div className="absolute inset-0 z-0 bg-gradient-to-r from-black/60 via-black/45 to-black/30" />
 
-      <div className="relative z-10 flex flex-col items-center w-full max-w-6xl mx-auto">
-        <h1 className="text-2xl md:text-3xl font-bold mb-3 text-center text-white">
-          <Typewriter
-            options={{
-              strings: [
-                "Leasing. Design. Security",
-                "AI-Powered Insights",
-                "Flexible Workspaces",
-              ],
-              autoStart: true,
-              loop: true,
-            }}
-          />
-        </h1>
-        <p className="text-center text-1xl max-w-2xl mb-6">
-          TheCoworks maximizes commercial real estate success for enterprises
-          and owners.{" "}
-        </p>
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+        <div className="max-w-[660px]">
+          <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-bold leading-tight text-white mb-6 drop-shadow-sm">
+            Where would you like to{" "}
+            <span className="text-[#42be8d]">work?</span>
+          </h1>
 
-        {/* Tabs */}
-        <div className="flex flex-wrap gap-4 justify-center mb-6">
-          {planTabs.map((tab) => (
-            <button
-              key={tab.label}
-              onClick={() => setActiveTab(tab.label)}
-              className={`flex items-center gap-2 px-5 py-2.5 text-sm md:text-base cursor-pointer rounded-md font-medium border transition-all duration-200 ${
-                activeTab === tab.label
-                  ? "bg-white text-gray-800 border-white"
-                  : "bg-transparent text-white border-white hover:bg-white hover:text-black"
-              }`}
-            >
-              {tab.icon}
-              {tab.label}
-            </button>
-          ))}
-        </div>
-
-        <p className="bg-[#f5f6fb] text-center text-black py-3 w-full max-w-3xl rounded-t-md font-medium text-sm md:text-base px-3">
-          {activeTab === "Coworking Office"
-            ? "Flexible shared workspaces for individuals and teams"
-            : activeTab === "Office Space"
-              ? "Private offices tailored to your needs"
-              : "Fully serviced office solutions for enterprises"}
-        </p>
-
-        {/* Search Section */}
-        <div className="flex flex-col md:flex-row flex-wrap gap-4 bg-white p-4 rounded-b-md shadow-lg w-full max-w-3xl items-stretch md:items-center justify-between text-black">
-          {/* City Dropdown */}
-          <div className="flex items-center gap-2 w-full md:w-auto">
-            <select
-              value={city}
-              onChange={(e) => setCity(e.target.value)}
-              className="border rounded-md px-3 py-2 text-sm outline-none cursor-pointer w-full md:w-auto"
-            >
-              <option value="Noida">Noida</option>
-              <option value="Delhi">Delhi</option>
-              <option value="Greater Noida">Greater Noida</option>
-              <option value="Gurgaon">Gurgaon</option>
-              <option value="Mumbai">Mumbai</option>
-              <option value="Bangalore">Bangalore</option>
-            </select>
-          </div>
-
-          {/* Search Input */}
-          <div className="flex items-center border rounded-md px-3 py-2 w-full flex-1">
-            <span className="text-gray-400 mr-2">🔍</span>
-            <input
-              type="text"
-              placeholder={`Search workspaces in ${city}`}
-              value={searchText}
-              onChange={(e) => setSearchText(e.target.value)}
-              className="w-full text-sm focus:outline-none"
-            />
-          </div>
-
-          {/* CTA Button */}
-          <button
-            onClick={handleSearch}
-            className="bg-gray-800 text-white px-6 py-2 rounded-md text-sm font-semibold hover:cursor-pointer w-full md:w-auto"
+          {/* White Search Card */}
+          <form
+            onSubmit={handleSearch}
+            className="bg-white rounded-sm shadow-xl p-6 sm:p-7 text-gray-800"
           >
-            Search Space
-          </button>
+            {/* 2 Space Type Checkboxes */}
+            <div className="flex flex-wrap items-center gap-x-7 gap-y-3 mb-5">
+              {SPACE_TYPES.map((type) => {
+                const isChecked = selectedTypes.includes(type.listingType);
+                return (
+                  <label
+                    key={type.listingType}
+                    className="inline-flex items-center gap-2.5 cursor-pointer select-none"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={isChecked}
+                      onChange={() => toggleSpaceType(type.listingType)}
+                      className="sr-only"
+                    />
+                    <span
+                      className={`w-4 h-4 rounded-[2px] flex items-center justify-center border transition-colors ${
+                        isChecked
+                          ? "bg-[#3eb889] border-[#3eb889] text-white"
+                          : "bg-white border-gray-300 text-transparent"
+                      }`}
+                    >
+                      <Check className="w-3 h-3 stroke-[3]" />
+                    </span>
+                    <span className="text-sm font-medium text-gray-700">
+                      {type.label}
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+
+            {/* Search Input Box */}
+            <div className="flex items-center border-[1.5px] border-[#3eb889] rounded-sm px-3.5 py-2.5 bg-white">
+              <button
+                type="submit"
+                aria-label="Search workspaces"
+                className="text-gray-400 hover:text-[#3eb889] mr-3 cursor-pointer shrink-0 transition-colors"
+              >
+                <Search className="w-5 h-5" />
+              </button>
+              <input
+                type="text"
+                placeholder="Search by city, area, or workspace..."
+                value={searchText}
+                onChange={(e) => setSearchText(e.target.value)}
+                aria-label="Search workspaces"
+                className="w-full text-sm sm:text-base text-gray-800 placeholder-gray-400 focus:outline-none bg-transparent"
+              />
+            </div>
+
+            {/* Bottom Trust Stats */}
+            <div className="mt-5 flex flex-wrap items-center gap-x-7 gap-y-2 text-xs sm:text-sm text-gray-500">
+              {HERO_STATS.map((stat) => {
+                const Icon = stat.icon;
+                return (
+                  <div key={stat.label} className="flex items-center gap-2">
+                    <Icon className="w-4 h-4 text-gray-400 shrink-0" />
+                    <span>{stat.label}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </form>
+
+          {/* Tagline */}
+          <p className="mt-5 text-sm sm:text-base font-medium text-white drop-shadow-sm">
+            India&apos;s Premier Coworking &amp; Office Space Marketplace | Search
+            &amp; Get Quotes Today
+          </p>
         </div>
       </div>
     </section>

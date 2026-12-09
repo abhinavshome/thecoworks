@@ -5,27 +5,29 @@ const stats = [
   { label: "Verified properties", value: "1,000+" },
   { label: "Corporate clients", value: "1,000+" },
   { label: "Account managers", value: "50+" },
-  // { label: "Cities in India", value: "10+" },
 ];
 
 export default function CoworkingStats() {
   return (
-    <section className="mx-auto px-4 py-10 text-center">
-      <h2 className="text-xl sm:text-1xl lg:text-2xl font-semibold text-gray-900 mb-7">
-        Delivering premium Coworking, Office, and Managed Spaces across India.
-      </h2>
+    <section className="bg-[#f8fafb] border-y border-gray-200 py-14 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto text-center">
+        <h2 className="text-2xl sm:text-3xl font-bold text-gray-900">
+          Delivering premium Coworking, Office, and Managed Spaces across India
+        </h2>
+        <div className="w-12 h-[3px] bg-[#3eb889] mx-auto mt-3 mb-10" />
 
-      {/* <p className="text-sm sm:text-base text-gray-600 mb-8 max-w-2xl mx-auto">
-        Powered by ANAROCK Group – Most trusted real-estate consultancy with over 1800 professionals and 80,000+ channel partners.
-      </p> */}
-
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6 bg-gray-100 rounded-lg p-6">
-        {stats.map((item, index) => (
-          <div key={index} className="text-center">
-            <p className="text-xl font-semibold text-gray-800">{item.value}</p>
-            <p className="text-sm text-gray-600">{item.label}</p>
-          </div>
-        ))}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 bg-white border border-gray-200 rounded-md p-6 sm:p-8 shadow-sm">
+          {stats.map((item) => (
+            <div key={item.label} className="text-center px-2">
+              <p className="text-2xl sm:text-3xl font-bold text-[#3eb889]">
+                {item.value}
+              </p>
+              <p className="text-sm font-medium text-gray-600 mt-1">
+                {item.label}
+              </p>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );

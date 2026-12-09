@@ -27,20 +27,22 @@ const Backlinks: React.FC = () => {
     fetchData();
   }, []);
 
+  if (links.length === 0) return null;
+
   return (
-    <div className="bg-black  text-center p-6 ">
-      <div className="flex flex-wrap gap-1 text-gray-500 text-sm leading-relaxed md:mx-20">
+    <div className="bg-gray-950 border-t border-gray-800 py-5 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto flex flex-wrap justify-center gap-x-2 gap-y-1 text-gray-500 text-xs leading-relaxed">
         {links.map((link, index) => (
           <React.Fragment key={link._id}>
             <a
               href={link.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:underline"
+              className="hover:text-[#42be8d] transition-colors"
             >
               {link.name}
             </a>
-            {index < links.length - 1 && <span>·</span>}
+            {index < links.length - 1 && <span aria-hidden="true">·</span>}
           </React.Fragment>
         ))}
       </div>

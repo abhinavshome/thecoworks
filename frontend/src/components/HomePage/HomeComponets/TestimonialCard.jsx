@@ -1,40 +1,38 @@
 import React from "react";
 import Image from "next/image";
-import { FaUserAlt } from "react-icons/fa";
+import { User, Quote } from "lucide-react";
 
 const TestimonialCard = ({ data }) => {
   return (
-    <div className="shadow-sm flex flex-col gap-7 p-5 border-[1px] border-[#BAB7B7] rounded-xl">
-      
-      {/* Main Image */}
+    <div className="bg-white shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between gap-6 p-6 border border-gray-200 rounded-md h-full">
       <div>
-        <Image
-          src={data.mainImage}
-          alt="testimonial image"
-          height={100}
-          width={100}
-          className="h-10 w-10"
-        />
-      </div>
-
-      {/* Testimonial Text */}
-      <div className="font-semibold text-sm text-gray-800">
-        {data.testimonial}
-      </div>
-
-      <div className="h-[1px] bg-[#BAB7B7] w-full"></div>
-
-      {/* User Section */}
-      <div className="flex gap-4 text-gray-800">
-        <div>
-          <FaUserAlt size={40} />
-
+        <div className="flex items-center justify-between mb-4">
+          <Image
+            src={data.mainImage}
+            alt="Workspace partner logo"
+            height={40}
+            width={40}
+            className="h-9 w-9 object-contain"
+          />
+          <Quote className="w-5 h-5 text-[#3eb889]/60" />
         </div>
 
-        <div className="flex flex-col gap-2">
-          <div className="font-bold text-sm text-gray-800">{data.userName}</div>
-          <div className="font-thin text-sm text-gray-800">
-            {data.userAffiliation}
+        <p className="text-sm text-gray-700 leading-relaxed">
+          {data.testimonial}
+        </p>
+      </div>
+
+      <div>
+        <div className="h-px bg-gray-100 w-full mb-4" />
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-full bg-[#eef9f4] text-[#3eb889] flex items-center justify-center shrink-0">
+            <User className="w-5 h-5" />
+          </div>
+          <div>
+            <div className="font-semibold text-sm text-gray-900">
+              {data.userName}
+            </div>
+            <div className="text-xs text-gray-500">{data.userAffiliation}</div>
           </div>
         </div>
       </div>

@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, FormEvent } from "react";
 import Link from "next/link";
-import { Menu, X, ChevronDown, ChevronUp } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Menu, X, ChevronDown, ChevronUp, Search } from "lucide-react";
 import { FaRegUser } from "react-icons/fa6";
-import Users from "@/components/Auth/user";
 import useLogout from "@/hooks/useLogout";
 import { IoMdLogOut } from "react-icons/io";
 import Image from "next/image";
@@ -16,8 +16,6 @@ interface NavItem {
 }
 
 const navLinks: NavItem[] = [
-  { label: "Home", href: "/" },
-  { label: "About", href: "/about-us" },
   {
     label: "Coworking",
     children: [
@@ -40,35 +38,35 @@ const navLinks: NavItem[] = [
       },
     ],
   },
-  // {
-  //   label: "Managed Office",
-  //   children: [
-  //     {
-  //       label: "Noida",
-  //       href: "/filters?city=Noida&listing_type=managed_office",
-  //     },
-  //     {
-  //       label: "Delhi",
-  //       href: "/filters?city=Delhi&listing_type=managed_office",
-  //     },
-  //     {
-  //       label: "Gurgaon",
-  //       href: "/filters?city=Gurgaon&listing_type=managed_office",
-  //     },
-  //   ],
-  // },
+  { label: "About Us", href: "/about-us" },
   { label: "Blogs", href: "/blogs" },
+  { label: "List Space", href: "/list-your-space" },
 ];
 
 export default function Header() {
   const [isOpen, setIsOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [tokenGet, setTokenGet] = useState<string | null>(null);
+  const [locationQuery, setLocationQuery] = useState("");
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const router = useRouter();
   const logout = useLogout(() => setTokenGet(null));
+
   const handleLinkClick = () => {
-    setIsOpen(false); // close sidebar after click
+    setIsOpen(false);
     setOpenDropdown(null);
+  };
+
+  const handleLocationSearch = (e: FormEvent) => {
+    e.preventDefault();
+    const trimmed = locationQuery.trim();
+    setIsOpen(false);
+    setOpenDropdown(null);
+    if (trimmed) {
+      router.push(`/filters?search=${encodeURIComponent(trimmed)}`);
+    } else {
+      router.push("/filters");
+    }
   };
 
   useEffect(() => {
@@ -107,52 +105,77 @@ export default function Header() {
   }, [openDropdown]);
 
   return (
-    <header className="bg-gray-950 text-white shadow-md z-50 relative">
-      <div className="max-w-8xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-16">
-        {/* Logo */}
-        <Link href="/" onClick={handleLinkClick}>
-          <Image
-            src="/logo.png" // replace with your actual logo path
-            alt="The Coworks"
-            width={120} // adjust size as needed
-            height={40}
-            className="cursor-pointer object-contain"
-          />
-        </Link>
+    <header className="bg-white text-gray-800 border-b border-gray-200 z-50 relative">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-16 gap-4">
+        {/* Left: Logo + Location Search */}
+        <div className="flex items-center gap-5 min-w-0">
+          <Link href="/" onClick={handleLinkClick} className="shrink-0">
+            <Image
+              src="/logo.png"
+              alt="The Coworks"
+              width={130}
+              height={38}
+              className="cursor-pointer object-contain brightness-0"
+              priority
+            />
+          </Link>
 
-        {/* Desktop Nav (only lg and up) */}
-        <nav className="hidden lg:flex space-x-6 items-center">
+          <form
+            onSubmit={handleLocationSearch}
+            className="hidden md:flex items-center border border-gray-300 rounded-sm bg-white h-9 w-56 lg:w-72 px-3 focus-within:border-[#3eb889] transition-colors"
+          >
+            <input
+              type="text"
+              value={locationQuery}
+              onChange={(e) => setLocationQuery(e.target.value)}
+              placeholder="Enter location"
+              aria-label="Enter location"
+              className="w-full text-sm text-gray-700 placeholder-gray-400 bg-transparent focus:outline-none"
+            />
+            <button
+              type="submit"
+              aria-label="Search location"
+              className="ml-2 text-gray-500 hover:text-[#3eb889] transition-colors cursor-pointer shrink-0"
+            >
+              <Search className="h-4 w-4" />
+            </button>
+          </form>
+        </div>
+
+        {/* Right: Desktop Nav (lg and up) */}
+        <nav className="hidden lg:flex items-center space-x-6">
           {navLinks.map((link) =>
             link.children ? (
               <div
                 key={link.label}
                 ref={openDropdown === link.label ? dropdownRef : null}
-                className="relative group"
+                className="relative"
               >
                 <button
+                  type="button"
                   onClick={() =>
                     setOpenDropdown((prev) =>
                       prev === link.label ? null : link.label,
                     )
                   }
                   aria-expanded={openDropdown === link.label}
-                  className="flex items-center cursor-pointer hover:text-blue-400"
+                  className="flex items-center text-xs font-semibold uppercase tracking-wider text-gray-800 hover:text-[#3eb889] transition-colors cursor-pointer"
                 >
                   {link.label}
                   {openDropdown === link.label ? (
-                    <ChevronUp className="ml-1 h-4 w-4" />
+                    <ChevronUp className="ml-1 h-3.5 w-3.5" />
                   ) : (
-                    <ChevronDown className="ml-1 h-4 w-4" />
+                    <ChevronDown className="ml-1 h-3.5 w-3.5" />
                   )}
                 </button>
                 {openDropdown === link.label && (
-                  <div className="absolute left-0 top-full bg-white text-black rounded shadow-md mt-2 w-40 z-20">
+                  <div className="absolute left-0 top-full bg-white text-gray-800 border border-gray-200 rounded-sm shadow-lg mt-3 w-44 z-20 py-1">
                     {link.children.map((child) => (
                       <Link
                         key={child.label}
                         href={child.href}
                         onClick={handleLinkClick}
-                        className="block px-4 py-2 hover:bg-gray-100"
+                        className="block px-4 py-2 text-sm hover:bg-gray-50 hover:text-[#3eb889] transition-colors"
                       >
                         {child.label}
                       </Link>
@@ -164,58 +187,49 @@ export default function Header() {
               <Link
                 key={link.label}
                 href={link.href!}
-                className="hover:text-blue-400"
+                onClick={handleLinkClick}
+                className="text-xs font-semibold uppercase tracking-wider text-gray-800 hover:text-[#3eb889] transition-colors whitespace-nowrap"
               >
                 {link.label}
               </Link>
             ),
           )}
-          {/* <Link href="/signin" className="hover:text-blue-400 flex items-center">
-            Sign In <span className="ml-1">🔐</span>
-          </Link> */}
-        </nav>
 
-        {/* Desktop Buttons (only lg and up) */}
-        <div className="hidden lg:flex gap-3">
-          <Link
-            href="/list-your-space"
-            className=" text-white px-4 py-2 rounded-full font-semibold mt-1"
-          >
-            Become a Partner
-          </Link>
-          <Link
-            href="/listing-dashboard"
-            className=" text-white px-4 py-2 rounded-full font-semibold mt-1"
-          >
-            {tokenGet ? "Dashboard" : ""}
-          </Link>
-          {/* <Link
-            href="/login"
-            className="text-white px-4 py-2 rounded-full font-semibold"
-          >
-            <FaRegUser size={26} className="cursor-pointer  mt-1" />
-          </Link> */}
           {tokenGet ? (
-            <button
-              onClick={logout}
-              className="hidden sm:block  px-2 py-1 font-semibold rounded hover:bg-gray-600 transition cursor-pointer flex items-center gap-2 mt-1"
-            >
-              Logout
-            </button>
+            <div className="flex items-center gap-4 pl-2 border-l border-gray-200">
+              <Link
+                href="/listing-dashboard"
+                className="text-xs font-semibold uppercase tracking-wider text-gray-800 hover:text-[#3eb889] transition-colors"
+              >
+                Dashboard
+              </Link>
+              <button
+                type="button"
+                onClick={logout}
+                className="text-xs font-semibold uppercase tracking-wider text-gray-600 hover:text-red-600 transition-colors cursor-pointer flex items-center gap-1"
+              >
+                Logout
+                <IoMdLogOut className="h-4 w-4" />
+              </button>
+            </div>
           ) : (
             <Link
               href="/login"
-              className="hidden sm:block px-3 py-1 font-semibold rounded  transition cursor-pointer"
+              aria-label="Login"
+              title="Login"
+              className="text-gray-700 hover:text-[#3eb889] transition-colors"
             >
-              <span className="flex items-center gap-2 mt-2">Login</span>
+              <FaRegUser size={16} />
             </Link>
           )}
-        </div>
+        </nav>
 
         {/* Mobile/Tablet Menu Button */}
         <button
+          type="button"
           onClick={() => setIsOpen(!isOpen)}
-          className="lg:hidden text-white focus:outline-none"
+          aria-label={isOpen ? "Close menu" : "Open menu"}
+          className="lg:hidden text-gray-800 focus:outline-none cursor-pointer"
         >
           {isOpen ? <X size={24} /> : <Menu size={24} />}
         </button>
@@ -223,40 +237,71 @@ export default function Header() {
 
       {/* Mobile/Tablet Sidebar */}
       <div
-        className={`fixed inset-0 bg-black text-white transform transition-transform duration-300 ease-in-out ${
+        className={`fixed inset-0 bg-white text-gray-900 transform transition-transform duration-300 ease-in-out ${
           isOpen ? "translate-x-0" : "-translate-x-full"
-        } lg:hidden z-50`}
+        } lg:hidden z-50 overflow-y-auto`}
       >
         {/* Sidebar Header */}
-        <div className="flex justify-between items-center px-4 h-16 border-b border-gray-700">
-          <Link
-            href="/"
-            className="text-2xl font-bold"
-            onClick={handleLinkClick}
-          >
-            The Coworks
+        <div className="flex justify-between items-center px-4 h-16 border-b border-gray-200">
+          <Link href="/" onClick={handleLinkClick}>
+            <Image
+              src="/logo.png"
+              alt="The Coworks"
+              width={120}
+              height={36}
+              className="cursor-pointer object-contain brightness-0"
+            />
           </Link>
-          <button onClick={() => setIsOpen(false)}>
-            <X size={28} />
+          <button
+            type="button"
+            onClick={() => setIsOpen(false)}
+            aria-label="Close menu"
+            className="text-gray-800 cursor-pointer"
+          >
+            <X size={26} />
           </button>
         </div>
 
+        {/* Mobile Location Search */}
+        <div className="px-6 pt-5 pb-2">
+          <form
+            onSubmit={handleLocationSearch}
+            className="flex items-center border border-gray-300 rounded-sm bg-white h-10 px-3 focus-within:border-[#3eb889]"
+          >
+            <input
+              type="text"
+              value={locationQuery}
+              onChange={(e) => setLocationQuery(e.target.value)}
+              placeholder="Enter location"
+              aria-label="Enter location"
+              className="w-full text-sm text-gray-700 placeholder-gray-400 bg-transparent focus:outline-none"
+            />
+            <button
+              type="submit"
+              aria-label="Search location"
+              className="ml-2 text-gray-500 hover:text-[#3eb889] cursor-pointer"
+            >
+              <Search className="h-4 w-4" />
+            </button>
+          </form>
+        </div>
+
         {/* Sidebar Links */}
-        <div className="px-6 py-4 space-y-4">
+        <div className="px-6 py-4 space-y-3">
           {navLinks.map((link) =>
             link.children ? (
-              <details key={link.label} className="group">
-                <summary className="cursor-pointer py-2 flex items-center justify-between">
+              <details key={link.label} className="group border-b border-gray-100 pb-2">
+                <summary className="cursor-pointer py-2 flex items-center justify-between text-sm font-semibold uppercase tracking-wider text-gray-800">
                   {link.label}
                   <ChevronDown className="ml-1 h-4 w-4" />
                 </summary>
-                <div className="ml-4 space-y-1">
+                <div className="ml-4 mt-1 space-y-1">
                   {link.children.map((child) => (
                     <Link
                       key={child.label}
                       href={child.href}
                       onClick={handleLinkClick}
-                      className="block py-1 text-sm"
+                      className="block py-1.5 text-sm text-gray-600 hover:text-[#3eb889]"
                     >
                       {child.label}
                     </Link>
@@ -268,27 +313,45 @@ export default function Header() {
                 key={link.label}
                 href={link.href!}
                 onClick={handleLinkClick}
-                className="block py-2"
+                className="block py-2 border-b border-gray-100 text-sm font-semibold uppercase tracking-wider text-gray-800 hover:text-[#3eb889]"
               >
                 {link.label}
               </Link>
             ),
           )}
-          {tokenGet ? (
-            <button
-              onClick={logout}
-              className=" text-1xl py-1 rounded hover:bg-gray-600 transition cursor-pointer"
-            >
-              Logout <IoMdLogOut className="mt-[3px] ml-1" />
-            </button>
-          ) : (
-            <Link
-              href="/login"
-              className="text-1xl py-1 rounded hover:bg-gray-600 transition cursor-pointer"
-            >
-              Login
-            </Link>
-          )}
+
+          <div className="pt-2 space-y-2">
+            {tokenGet ? (
+              <>
+                <Link
+                  href="/listing-dashboard"
+                  onClick={handleLinkClick}
+                  className="block py-2 text-sm font-semibold uppercase tracking-wider text-gray-800 hover:text-[#3eb889]"
+                >
+                  Dashboard
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleLinkClick();
+                    logout();
+                  }}
+                  className="flex items-center gap-2 py-2 text-sm font-semibold uppercase tracking-wider text-red-600 cursor-pointer"
+                >
+                  Logout <IoMdLogOut className="h-4 w-4" />
+                </button>
+              </>
+            ) : (
+              <Link
+                href="/login"
+                onClick={handleLinkClick}
+                className="flex items-center gap-2 py-2 text-sm font-semibold uppercase tracking-wider text-gray-800 hover:text-[#3eb889]"
+              >
+                <FaRegUser size={15} />
+                Login
+              </Link>
+            )}
+          </div>
         </div>
       </div>
     </header>

@@ -59,12 +59,15 @@ const ContactUs = () => {
   };
 
   return (
-    <div className="flex justify-center w-full p-3">
-      <div className="w-full max-w-2xl bg-white rounded-xl shadow-lg p-6">
+    <div className="flex justify-center w-full py-10 px-4 bg-[#f8fafb]">
+      <div className="w-full max-w-2xl bg-white rounded-md border border-gray-200 shadow-sm p-6 sm:p-8">
         {/* Header */}
         <div className="mb-6 text-center">
-          <h2 className="text-2xl font-bold text-gray-900">Contact Us</h2>
-          <p className="mt-1 text-sm text-gray-500">
+          <h2 className="text-2xl sm:text-3xl font-bold text-gray-900">
+            Contact Us
+          </h2>
+          <div className="w-12 h-[3px] bg-[#3eb889] mx-auto mt-2.5" />
+          <p className="mt-3 text-sm text-gray-500">
             Tell us your requirement and our experts will reach out shortly.
           </p>
         </div>
@@ -94,7 +97,7 @@ const ContactUs = () => {
               value={formData.name}
               onChange={handleChange}
               required
-              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-black focus:outline-none text-black"
+              className="w-full p-3 border border-gray-300 rounded-sm focus:ring-2 focus:ring-[#3eb889] focus:border-[#3eb889] focus:outline-none text-gray-900"
               placeholder="Enter Name"
             />
           </div>
@@ -109,7 +112,7 @@ const ContactUs = () => {
               value={formData.mobile}
               onChange={handleChange}
               required
-              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-black focus:outline-none text-black"
+              className="w-full p-3 border border-gray-300 rounded-sm focus:ring-2 focus:ring-[#3eb889] focus:border-[#3eb889] focus:outline-none text-gray-900"
               placeholder="Enter Mobile Number"
             />
           </div>
@@ -125,7 +128,7 @@ const ContactUs = () => {
               value={formData.email}
               onChange={handleChange}
               required
-              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-black focus:outline-none text-black"
+              className="w-full p-3 border border-gray-300 rounded-sm focus:ring-2 focus:ring-[#3eb889] focus:border-[#3eb889] focus:outline-none text-gray-900"
               placeholder="Enter Email"
             />
           </div>
@@ -139,7 +142,7 @@ const ContactUs = () => {
               name="interest"
               value={formData.interest}
               onChange={handleChange}
-              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-black focus:outline-none text-black"
+              className="w-full p-3 border border-gray-300 rounded-sm focus:ring-2 focus:ring-[#3eb889] focus:border-[#3eb889] focus:outline-none text-gray-900"
             >
               <option value="">Select Option</option>
               <option value="coworking">Coworking Space</option>
@@ -157,7 +160,7 @@ const ContactUs = () => {
               name="company"
               value={formData.company}
               onChange={handleChange}
-              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-black focus:outline-none text-black"
+              className="w-full p-3 border border-gray-300 rounded-sm focus:ring-2 focus:ring-[#3eb889] focus:border-[#3eb889] focus:outline-none text-gray-900"
               placeholder="Enter Company Name"
             />
           </div>
@@ -171,7 +174,7 @@ const ContactUs = () => {
               name="teamSize"
               value={formData.teamSize}
               onChange={handleChange}
-              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-black focus:outline-none text-black"
+              className="w-full p-3 border border-gray-300 rounded-sm focus:ring-2 focus:ring-[#3eb889] focus:border-[#3eb889] focus:outline-none text-gray-900"
             >
               <option value="">Select Team Size</option>
               <option value="1-5">1-5</option>
@@ -190,7 +193,7 @@ const ContactUs = () => {
               name="description"
               value={formData.description}
               onChange={handleChange}
-              className="w-full h-24 p-3 border border-gray-300 rounded-lg resize-none focus:ring-2 focus:ring-black focus:outline-none text-black"
+              className="w-full h-24 p-3 border border-gray-300 rounded-sm resize-none focus:ring-2 focus:ring-[#3eb889] focus:border-[#3eb889] focus:outline-none text-gray-900"
             />
           </div>
 
@@ -198,7 +201,7 @@ const ContactUs = () => {
           <div className="col-span-2">
             <button
               type="submit"
-              className="w-full py-3 font-semibold text-white transition bg-black rounded-lg hover:bg-gray-800"
+              className="w-full py-3 font-semibold text-white transition bg-[#3eb889] rounded-sm hover:bg-[#34a077] cursor-pointer"
             >
               Request Callback
             </button>
