@@ -2,15 +2,24 @@
 
 import { useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Search, Check, Globe, Building2, Users } from "lucide-react";
+import {
+  Search,
+  Check,
+  Globe,
+  Building2,
+  Users,
+  ChevronDown,
+} from "lucide-react";
 
 const SPACE_TYPES = [
   { label: "Coworking Space", listingType: "coworking" },
   { label: "Office Space", listingType: "office_space" },
 ] as const;
 
+const CITIES = ["Noida", "Delhi", "Gurgaon"] as const;
+
 const HERO_STATS = [
-  { icon: Globe, label: "10+ Cities in India" },
+  { icon: Globe, label: "3 Key Cities in NCR" },
   { icon: Building2, label: "1,000+ Verified Spaces" },
   { icon: Users, label: "10,000+ Seats Delivered" },
 ];
@@ -20,7 +29,7 @@ export default function HeroSection() {
     "coworking",
     "office_space",
   ]);
-  const [searchText, setSearchText] = useState("");
+  const [selectedCity, setSelectedCity] = useState("");
   const router = useRouter();
 
   const toggleSpaceType = (listingType: string) => {
@@ -35,12 +44,11 @@ export default function HeroSection() {
     e.preventDefault();
     const params = new URLSearchParams();
 
+    if (selectedCity) {
+      params.set("city", selectedCity);
+    }
     if (selectedTypes.length === 1) {
       params.set("listing_type", selectedTypes[0]);
-    }
-    const trimmed = searchText.trim();
-    if (trimmed) {
-      params.set("search", trimmed);
     }
 
     const queryString = params.toString();
@@ -98,23 +106,36 @@ export default function HeroSection() {
               })}
             </div>
 
-            {/* Search Input Box */}
-            <div className="flex items-center border-[1.5px] border-[#3eb889] rounded-sm px-3.5 py-2.5 bg-white">
+            {/* City Dropdown Box */}
+            <div className="flex items-stretch border-[1.5px] border-[#3eb889] rounded-sm bg-white overflow-hidden">
+              <div className="relative flex-1 flex items-center pl-3.5">
+                <Search className="w-5 h-5 text-gray-400 mr-3 shrink-0 pointer-events-none" />
+                <select
+                  value={selectedCity}
+                  onChange={(e) => setSelectedCity(e.target.value)}
+                  aria-label="Select city"
+                  className={`w-full py-2.5 pr-9 text-sm sm:text-base bg-transparent appearance-none focus:outline-none cursor-pointer ${
+                    selectedCity ? "text-gray-800 font-medium" : "text-gray-400"
+                  }`}
+                >
+                  <option value="" className="text-gray-500">
+                    Select a city (Noida, Delhi, Gurgaon)
+                  </option>
+                  {CITIES.map((city) => (
+                    <option key={city} value={city} className="text-gray-800">
+                      {city}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="w-4 h-4 text-gray-500 absolute right-3 pointer-events-none" />
+              </div>
+
               <button
                 type="submit"
-                aria-label="Search workspaces"
-                className="text-gray-400 hover:text-[#3eb889] mr-3 cursor-pointer shrink-0 transition-colors"
+                className="bg-[#3eb889] hover:bg-[#34a077] text-white px-5 sm:px-6 text-sm font-semibold transition-colors cursor-pointer shrink-0"
               >
-                <Search className="w-5 h-5" />
+                Search
               </button>
-              <input
-                type="text"
-                placeholder="Search by city, area, or workspace..."
-                value={searchText}
-                onChange={(e) => setSearchText(e.target.value)}
-                aria-label="Search workspaces"
-                className="w-full text-sm sm:text-base text-gray-800 placeholder-gray-400 focus:outline-none bg-transparent"
-              />
             </div>
 
             {/* Bottom Trust Stats */}

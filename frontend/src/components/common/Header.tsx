@@ -123,6 +123,7 @@ export default function Header() {
           <form
             onSubmit={handleLocationSearch}
             className="hidden md:flex items-center border border-gray-300 rounded-sm bg-white h-9 w-56 lg:w-72 px-3 focus-within:border-[#3eb889] transition-colors"
+            style={{display: 'none'}}
           >
             <input
               type="text"
