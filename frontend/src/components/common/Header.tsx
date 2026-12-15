@@ -4,7 +4,6 @@ import { useState, useEffect, useRef, FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Menu, X, ChevronDown, ChevronUp, Search } from "lucide-react";
-import { FaRegUser } from "react-icons/fa6";
 import useLogout from "@/hooks/useLogout";
 import { IoMdLogOut } from "react-icons/io";
 import Image from "next/image";
@@ -12,6 +11,7 @@ import Image from "next/image";
 interface NavItem {
   label: string;
   href?: string;
+  isCta?: boolean;
   children?: { label: string; href: string }[];
 }
 
@@ -40,7 +40,14 @@ const navLinks: NavItem[] = [
   },
   { label: "About Us", href: "/about-us" },
   { label: "Blogs", href: "/blogs" },
-  { label: "List Space", href: "/list-your-space" },
+  {
+    label: "Partners",
+    children: [
+      { label: "Partner login", href: "/login" },
+      { label: "List your space", href: "/list-your-space" },
+    ],
+  },
+  { label: "Contact Us", href: "/contact-us", isCta: true },
 ];
 
 export default function Header() {
@@ -104,6 +111,16 @@ export default function Header() {
     };
   }, [openDropdown]);
 
+  const getDropdownChildren = (link: NavItem) => {
+    if (link.label === "Partners" && tokenGet) {
+      return [
+        { label: "List your space", href: "/list-your-space" },
+        { label: "Dashboard", href: "/listing-dashboard" },
+      ];
+    }
+    return link.children ?? [];
+  };
+
   return (
     <header className="bg-white text-gray-800 border-b border-gray-200 z-50 relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-16 gap-4">
@@ -123,7 +140,7 @@ export default function Header() {
           <form
             onSubmit={handleLocationSearch}
             className="hidden md:flex items-center border border-gray-300 rounded-sm bg-white h-9 w-56 lg:w-72 px-3 focus-within:border-[#3eb889] transition-colors"
-            style={{display: 'none'}}
+            style={{ display: "none" }}
           >
             <input
               type="text"
@@ -171,7 +188,7 @@ export default function Header() {
                 </button>
                 {openDropdown === link.label && (
                   <div className="absolute left-0 top-full bg-white text-gray-800 border border-gray-200 rounded-sm shadow-lg mt-3 w-44 z-20 py-1">
-                    {link.children.map((child) => (
+                    {getDropdownChildren(link).map((child) => (
                       <Link
                         key={child.label}
                         href={child.href}
@@ -181,6 +198,19 @@ export default function Header() {
                         {child.label}
                       </Link>
                     ))}
+                    {link.label === "Partners" && tokenGet && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          handleLinkClick();
+                          logout();
+                        }}
+                        className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-gray-50 transition-colors cursor-pointer flex items-center gap-1.5"
+                      >
+                        Logout
+                        <IoMdLogOut className="h-4 w-4" />
+                      </button>
+                    )}
                   </div>
                 )}
               </div>
@@ -189,39 +219,15 @@ export default function Header() {
                 key={link.label}
                 href={link.href!}
                 onClick={handleLinkClick}
-                className="text-xs font-semibold uppercase tracking-wider text-gray-800 hover:text-[#3eb889] transition-colors whitespace-nowrap"
+                className={
+                  link.isCta
+                    ? "bg-[#3eb889] hover:bg-[#34a077] text-white px-4 py-2 rounded-sm text-xs font-semibold uppercase tracking-wider transition-colors whitespace-nowrap"
+                    : "text-xs font-semibold uppercase tracking-wider text-gray-800 hover:text-[#3eb889] transition-colors whitespace-nowrap"
+                }
               >
                 {link.label}
               </Link>
             ),
-          )}
-
-          {tokenGet ? (
-            <div className="flex items-center gap-4 pl-2 border-l border-gray-200">
-              <Link
-                href="/listing-dashboard"
-                className="text-xs font-semibold uppercase tracking-wider text-gray-800 hover:text-[#3eb889] transition-colors"
-              >
-                Dashboard
-              </Link>
-              <button
-                type="button"
-                onClick={logout}
-                className="text-xs font-semibold uppercase tracking-wider text-gray-600 hover:text-red-600 transition-colors cursor-pointer flex items-center gap-1"
-              >
-                Logout
-                <IoMdLogOut className="h-4 w-4" />
-              </button>
-            </div>
-          ) : (
-            <Link
-              href="/login"
-              aria-label="Login"
-              title="Login"
-              className="text-gray-700 hover:text-[#3eb889] transition-colors"
-            >
-              <FaRegUser size={16} />
-            </Link>
           )}
         </nav>
 
@@ -291,13 +297,16 @@ export default function Header() {
         <div className="px-6 py-4 space-y-3">
           {navLinks.map((link) =>
             link.children ? (
-              <details key={link.label} className="group border-b border-gray-100 pb-2">
+              <details
+                key={link.label}
+                className="group border-b border-gray-100 pb-2"
+              >
                 <summary className="cursor-pointer py-2 flex items-center justify-between text-sm font-semibold uppercase tracking-wider text-gray-800">
                   {link.label}
                   <ChevronDown className="ml-1 h-4 w-4" />
                 </summary>
                 <div className="ml-4 mt-1 space-y-1">
-                  {link.children.map((child) => (
+                  {getDropdownChildren(link).map((child) => (
                     <Link
                       key={child.label}
                       href={child.href}
@@ -307,6 +316,19 @@ export default function Header() {
                       {child.label}
                     </Link>
                   ))}
+                  {link.label === "Partners" && tokenGet && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        handleLinkClick();
+                        logout();
+                      }}
+                      className="flex items-center gap-1.5 py-1.5 text-sm text-red-600 cursor-pointer"
+                    >
+                      Logout
+                      <IoMdLogOut className="h-4 w-4" />
+                    </button>
+                  )}
                 </div>
               </details>
             ) : (
@@ -314,45 +336,16 @@ export default function Header() {
                 key={link.label}
                 href={link.href!}
                 onClick={handleLinkClick}
-                className="block py-2 border-b border-gray-100 text-sm font-semibold uppercase tracking-wider text-gray-800 hover:text-[#3eb889]"
+                className={
+                  link.isCta
+                    ? "block text-center mt-4 bg-[#3eb889] hover:bg-[#34a077] text-white py-2.5 px-4 rounded-sm text-sm font-semibold uppercase tracking-wider transition-colors"
+                    : "block py-2 border-b border-gray-100 text-sm font-semibold uppercase tracking-wider text-gray-800 hover:text-[#3eb889]"
+                }
               >
                 {link.label}
               </Link>
             ),
           )}
-
-          <div className="pt-2 space-y-2">
-            {tokenGet ? (
-              <>
-                <Link
-                  href="/listing-dashboard"
-                  onClick={handleLinkClick}
-                  className="block py-2 text-sm font-semibold uppercase tracking-wider text-gray-800 hover:text-[#3eb889]"
-                >
-                  Dashboard
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => {
-                    handleLinkClick();
-                    logout();
-                  }}
-                  className="flex items-center gap-2 py-2 text-sm font-semibold uppercase tracking-wider text-red-600 cursor-pointer"
-                >
-                  Logout <IoMdLogOut className="h-4 w-4" />
-                </button>
-              </>
-            ) : (
-              <Link
-                href="/login"
-                onClick={handleLinkClick}
-                className="flex items-center gap-2 py-2 text-sm font-semibold uppercase tracking-wider text-gray-800 hover:text-[#3eb889]"
-              >
-                <FaRegUser size={15} />
-                Login
-              </Link>
-            )}
-          </div>
         </div>
       </div>
     </header>

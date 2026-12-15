@@ -8,6 +8,7 @@ import { ReactNode } from "react";
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
+      <link rel="icon" type="image/png" href="/favicon.png"/>
       <body>
         <LayoutWrapper>{children}</LayoutWrapper>
       </body>

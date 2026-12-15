@@ -290,10 +290,10 @@ const ContactUs = () => {
             <div>
               <h3 className="font-semibold text-gray-900">Email us</h3>
               <a
-                href="mailto:helllo@thecoworks.com"
+                href="mailto:o@thecoworks.com"
                 className="font-medium text-gray-600 hover:underline"
               >
-                helllo@thecoworks.com
+                hello@thecoworks.com
               </a>
             </div>
 

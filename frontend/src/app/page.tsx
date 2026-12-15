@@ -18,6 +18,9 @@ export const metadata: Metadata = {
     "TheCoworks | Premium Managed Office Space for Rent in Noida Expressway.",
   description:
     "Looking for a fully managed coworking office space in Noida, Delhi, Gurgaon and Pune ? TheCoworks offers flexible workstations, private cabins & conference rooms starting at ₹4,999/seat/month. Zero brokerage. Immediate start. Book your office today!",
+  alternates: {
+    canonical: "/",
+  },
 };
 const page = () => {
   return (

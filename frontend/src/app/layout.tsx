@@ -8,6 +8,7 @@ import Backlink from "@/components/Backlinks/page";
 import FloatingContactButtons from "@/components/common/FloatingContactButtons";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://thecoworks.com"),
   title: "The Coworks - Office Space, Coworking & Managed Office in India",
   description:
     "Discover premium office spaces, coworking spaces, and managed office solutions in Delhi, Noida, and Gurgaon with The Coworks. Browse updated listings by type, budget, and location. Your workspace, your way.",
