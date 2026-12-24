@@ -1,62 +1,101 @@
-"use client";
-
-import React, { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import React from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
-import Section1 from "../../../components/details/Section1/Section1";
+import { notFound } from "next/navigation";
+import Section1 from "@/components/details/Section1/Section1";
 import Section2 from "@/components/details/Section2/Section2";
-import { addRecentlyViewed } from "@/utils/recentlyViewed";
+import TrackRecentlyViewed from "@/components/details/TrackRecentlyViewed";
+import {
+  buildListingJsonLd,
+  buildListingSeo,
+  fetchListingBySlug,
+  formatTypeLabel,
+  getFirstListingImage,
+} from "./lib";
 
-const url = process.env.NEXT_PUBLIC_BASE_URL;
+export const dynamic = "force-dynamic";
 
-const listingTypeLabel: Record<string, string> = {
-  coworking: "Coworking",
-  managed_office: "Managed Office",
-  office_space: "Office Space",
-};
+interface PageProps {
+  params: Promise<{
+    city: string;
+    slug: string;
+  }>;
+}
 
-const formatTypeLabel = (listingType?: string) => {
-  if (!listingType) return null;
-  return (
-    listingTypeLabel[listingType.toLowerCase()] ??
-    listingType.replace(/[_-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())
-  );
-};
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { city, slug } = await params;
+  const listing = await fetchListingBySlug(slug);
 
-const Page = () => {
-  const [listingData, setListingData] = useState<any>(null);
-  const params = useParams();
-  const slug = params?.slug as string;
-  const city = params?.city as string;
+  if (!listing) {
+    return {
+      title: "Listing Not Found | The Coworks",
+      description: "The requested workspace listing could not be found.",
+      robots: { index: false, follow: false },
+    };
+  }
 
-  useEffect(() => {
-    if (slug) {
-      fetch(`${url}/listingslug/${slug}`)
-        .then((res) => res.json())
-        .then((json) => {
-          if (json.success) {
-            setListingData(json.data);
-            addRecentlyViewed({
-              _id: json.data._id,
-              title: json.data.title,
-              slug: json.data.slug,
-              city: json.data.city,
-              landmark: json.data.landmark,
-              image: json.data.images?.[0]?.[0] ?? "",
-              rent: json.data.rent,
-            });
-          }
-        })
-        .catch((err) => console.error("Error fetching listing:", err));
-    }
-  }, [slug]);
+  const seo = buildListingSeo(listing, city);
 
-  const typeLabel = formatTypeLabel(listingData?.listing_type);
+  return {
+    title: seo.title,
+    description: seo.description,
+    ...(seo.keywords ? { keywords: seo.keywords } : {}),
+    alternates: {
+      canonical: seo.canonicalUrl,
+    },
+    openGraph: {
+      title: seo.title,
+      description: seo.description,
+      url: seo.canonicalUrl,
+      siteName: "The Coworks",
+      type: "website",
+      ...(seo.image ? { images: [{ url: seo.image, alt: listing.title }] } : {}),
+    },
+    twitter: {
+      card: seo.image ? "summary_large_image" : "summary",
+      title: seo.title,
+      description: seo.description,
+      ...(seo.image ? { images: [seo.image] } : {}),
+    },
+  };
+}
 
-  const cityLabel = listingData?.city ?? city;
+export default async function ListingDetailPage({ params }: PageProps) {
+  const { city, slug } = await params;
+  const listingData = await fetchListingBySlug(slug);
+
+  if (!listingData) {
+    notFound();
+  }
+
+  const seo = buildListingSeo(listingData, city);
+  const jsonLd = buildListingJsonLd(listingData, seo.canonicalUrl);
+  const typeLabel = formatTypeLabel(listingData.listing_type);
+  const cityLabel = listingData.city ?? city;
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-8">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
+
+      <TrackRecentlyViewed
+        listing={{
+          _id: listingData._id ?? "",
+          title: listingData.title ?? "",
+          slug: listingData.slug ?? slug,
+          city: listingData.city ?? city,
+          landmark: listingData.landmark ?? "",
+          image: getFirstListingImage(listingData) ?? "",
+          rent: listingData.rent ?? "",
+        }}
+      />
+
       {/* Breadcrumb */}
       <nav
         aria-label="Breadcrumb"
@@ -65,7 +104,7 @@ const Page = () => {
         <Link href="/" className="hover:text-gray-900 transition-colors">
           Home
         </Link>
-        {typeLabel ? (
+        {typeLabel && listingData.listing_type ? (
           <>
             <span aria-hidden="true" className="text-gray-400">
               /
@@ -92,7 +131,7 @@ const Page = () => {
             </>
           )
         )}
-        {listingData?.title && (
+        {listingData.title && (
           <>
             <span aria-hidden="true" className="text-gray-400">
               /
@@ -104,25 +143,8 @@ const Page = () => {
         )}
       </nav>
 
-      {listingData ? (
-        <>
-          <Section1 data={listingData} />
-          <Section2 data={listingData} />
-        </>
-      ) : (
-        <div className="animate-pulse space-y-4">
-          <div className="h-8 w-72 bg-gray-200 rounded" />
-          <div className="h-4 w-48 bg-gray-200 rounded" />
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-3 h-[280px] sm:h-[360px] md:h-[400px] lg:h-[460px]">
-            <div className="md:col-span-2 md:row-span-2 bg-gray-200 rounded-2xl" />
-            <div className="hidden md:block bg-gray-200 rounded-2xl" />
-            <div className="hidden md:block md:row-span-2 bg-gray-200 rounded-2xl" />
-            <div className="hidden md:block bg-gray-200 rounded-2xl" />
-          </div>
-        </div>
-      )}
+      <Section1 data={listingData} />
+      <Section2 data={listingData} />
     </div>
   );
-};
-
-export default Page;
+}

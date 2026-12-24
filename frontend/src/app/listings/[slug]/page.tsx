@@ -1,29 +1,19 @@
-"use client";
+import { notFound, permanentRedirect } from "next/navigation";
+import { fetchListingBySlug, slugifyCity } from "@/app/[city]/[slug]/lib";
 
-import { useEffect } from "react";
-import { useParams, useRouter } from "next/navigation";
+export const dynamic = "force-dynamic";
 
-const url = process.env.NEXT_PUBLIC_BASE_URL;
+interface PageProps {
+  params: Promise<{ slug: string }>;
+}
 
-const Page = () => {
-  const params = useParams();
-  const router = useRouter();
-  const slug = params?.slug as string;
+export default async function LegacyListingRedirectPage({ params }: PageProps) {
+  const { slug } = await params;
+  const listing = await fetchListingBySlug(slug);
 
-  useEffect(() => {
-    if (!slug) return;
-    fetch(`${url}/listingslug/${slug}`)
-      .then((res) => res.json())
-      .then((json) => {
-        if (json.success && json.data?.city) {
-          const city = json.data.city.toLowerCase().replace(/\s+/g, "-");
-          router.replace(`/${city}/${slug}`);
-        }
-      })
-      .catch((err) => console.error("Redirect error:", err));
-  }, [slug]);
+  if (!listing?.slug) {
+    notFound();
+  }
 
-  return <p className="p-8 text-gray-500">Redirecting...</p>;
-};
-
-export default Page;
+  permanentRedirect(`/${slugifyCity(listing.city)}/${listing.slug}`);
+}

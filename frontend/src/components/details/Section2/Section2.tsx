@@ -158,7 +158,7 @@ const Section2 = ({ data }: { data: any }) => {
       <div className="w-full md:w-2/3">
         {/* About */}
         <div className="text-gray-600">
-          <h3 className="text-lg font-semibold mb-2">About this property</h3>
+          <h2 className="text-lg font-semibold mb-2">About this property</h2>
           <p className="text-gray-700 text-sm leading-relaxed">
             {data?.description || ""}
           </p>
@@ -479,9 +479,9 @@ const Section2 = ({ data }: { data: any }) => {
 
         {/* Amenities */}
         <div className="mt-6 border-t border-gray-200">
-          <h3 className="text-lg font-semibold mb-2 mt-6 text-gray-600">
+          <h2 className="text-lg font-semibold mb-2 mt-6 text-gray-600">
             Amenities
-          </h3>
+          </h2>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 text-sm text-gray-800">
             {filteredAmenities.map((item, idx) => {
@@ -513,9 +513,9 @@ const Section2 = ({ data }: { data: any }) => {
 
         {/* Map Section */}
         <div className="mt-6 border-t border-gray-200">
-          <h3 className="text-lg font-semibold mb-1 mt-6 text-gray-600">
+          <h2 className="text-lg font-semibold mb-1 mt-6 text-gray-600">
             You’ll work here
-          </h3>
+          </h2>
           <p className="text-gray-600 text-sm mb-2">
             {data?.landmark} {data?.city}
           </p>
@@ -536,9 +536,9 @@ const Section2 = ({ data }: { data: any }) => {
       {/* Right Side – Fixed Form */}
       <div className="w-full sm:w-3/4 md:w-1/2 lg:w-1/3 md:sticky md:top-20 self-start mt-6 md:mt-0">
         <div className="border border-gray-200 p-5 rounded-lg shadow-sm bg-white">
-          <h3 className="text-lg font-bold mb-2 text-gray-600">
+          <h2 className="text-lg font-bold mb-2 text-gray-600">
             Yes, I’m Interested!
-          </h3>
+          </h2>
           <p className="text-sm text-gray-600 mb-4">
             Know more about this {data?.listing_type} property
           </p>

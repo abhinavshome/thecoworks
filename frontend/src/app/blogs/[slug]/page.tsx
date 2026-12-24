@@ -1,98 +1,136 @@
-"use client";
-import React, { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
-import axios from "axios";
-import Head from "next/head";
+import React from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
+import { SITE_URL } from "@/app/filters/lib";
+import {
+  buildBlogPostJsonLd,
+  fetchBlogBySlug,
+  fetchBlogs,
+  parseMetaKeywords,
+  stripHtml,
+} from "../lib";
 
-interface BlogType {
-  _id: string;
-  title: string;
-  slug: string;
-  image: string;
-  short_description: string;
-  description: string;
-  createdAt: string;
-  meta_title?: string;
-  meta_description?: string;
-  meta_keywords?: string[];
+export const dynamic = "force-dynamic";
+
+interface PageProps {
+  params: Promise<{ slug: string }>;
 }
 
-const url = process.env.NEXT_PUBLIC_BASE_URL;
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const blog = await fetchBlogBySlug(slug);
 
-export default function BlogDetailsPage() {
-  const { slug } = useParams();
-  const [data, setData] = useState<BlogType | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [blogs, setBlogs] = useState<BlogType[]>([]);
-
-  // Fetch single blog by slug
-  useEffect(() => {
-    if (!slug) return;
-    axios
-      .get(`${url}/blog-slug/${slug}`)
-      .then((res) => {
-        if (res.data.success) {
-          setData(res.data.data);
-        }
-      })
-      .catch((err) => console.log("Fetch Error:", err))
-      .finally(() => setLoading(false));
-  }, [slug]);
-
-  // Fetch all blogs for right sidebar
-  useEffect(() => {
-    axios
-      .get(`${url}/blog-get?page=1&limit=10`)
-      .then((res) => {
-        if (res.data.success) {
-          setBlogs(res.data.data);
-        }
-      })
-      .catch((err) => console.log("Blog List Fetch Error:", err));
-  }, []);
-
-  if (loading) {
-    return <p className="text-center py-10">Loading...</p>;
+  if (!blog) {
+    return {
+      title: "Blog Not Found | The Coworks",
+      description: "The requested blog post could not be found.",
+      robots: { index: false, follow: false },
+    };
   }
+
+  const title = blog.meta_title?.trim() || `${blog.title} | The Coworks`;
+  const rawDescription =
+    blog.meta_description?.trim() ||
+    stripHtml(blog.short_description) ||
+    stripHtml(blog.description);
+  const description =
+    rawDescription.length > 160
+      ? `${rawDescription.slice(0, 157).trimEnd()}...`
+      : rawDescription;
+  const keywords = parseMetaKeywords(blog.meta_keywords);
+  const canonicalUrl = `${SITE_URL}/blogs/${blog.slug}`;
+
+  return {
+    title,
+    description,
+    ...(keywords ? { keywords } : {}),
+    alternates: {
+      canonical: canonicalUrl,
+    },
+    openGraph: {
+      title,
+      description,
+      url: canonicalUrl,
+      siteName: "The Coworks",
+      type: "article",
+      publishedTime: blog.createdAt,
+      modifiedTime: blog.updatedAt || blog.createdAt,
+      ...(blog.image ? { images: [{ url: blog.image, alt: blog.title }] } : {}),
+    },
+    twitter: {
+      card: blog.image ? "summary_large_image" : "summary",
+      title,
+      description,
+      ...(blog.image ? { images: [blog.image] } : {}),
+    },
+  };
+}
+
+export default async function BlogDetailsPage({ params }: PageProps) {
+  const { slug } = await params;
+  const [data, latestResult] = await Promise.all([
+    fetchBlogBySlug(slug),
+    fetchBlogs(1, 10),
+  ]);
 
   if (!data) {
-    return (
-      <h2 className="text-center text-xl text-gray-700 mt-10">
-        Blog not found
-      </h2>
-    );
+    notFound();
   }
 
-  return (
-    <>
-      <Head>
-        <title>{data.meta_title || data.title}</title>
-        <meta
-          name="description"
-          content={data.meta_description || data.short_description}
-        />
-        {data.meta_keywords && (
-          <meta name="keywords" content={data.meta_keywords.join(", ")} />
-        )}
-      </Head>
+  const canonicalUrl = `${SITE_URL}/blogs/${data.slug}`;
+  const jsonLd = buildBlogPostJsonLd(data, canonicalUrl);
+  const latestBlogs = latestResult.data.filter(
+    (blog) => blog.slug !== data.slug,
+  );
 
-      <div className="py-10 px-4 md:px-12 xl:max-w-[1500px] mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
+  return (
+    <div className="py-10 px-4 md:px-12 xl:max-w-[1500px] mx-auto">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
+
+      {/* Breadcrumb */}
+      <nav
+        aria-label="Breadcrumb"
+        className="flex items-center flex-wrap gap-2 text-xs sm:text-sm text-gray-500 mb-6"
+      >
+        <Link href="/" className="hover:text-gray-900 transition-colors">
+          Home
+        </Link>
+        <span aria-hidden="true" className="text-gray-400">
+          /
+        </span>
+        <Link href="/blogs" className="hover:text-gray-900 transition-colors">
+          Blogs
+        </Link>
+        <span aria-hidden="true" className="text-gray-400">
+          /
+        </span>
+        <span className="text-gray-800 truncate max-w-xs sm:max-w-md">
+          {data.title}
+        </span>
+      </nav>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Left: Blog Content */}
-        <div className="lg:col-span-2">
+        <article className="lg:col-span-2">
           {/* Title */}
-          <h1
-            className="text-3xl md:text-4xl font-bold text-gray-800 mb-4"
-          >
+          <h1 className="text-3xl md:text-4xl font-bold text-gray-800 mb-4">
             {data.title}
           </h1>
 
           {/* Short Description */}
           {data.short_description && (
-            <p
+            <div
               className="text-lg text-gray-600 mb-6"
               dangerouslySetInnerHTML={{ __html: data.short_description }}
-            ></p>
+            />
           )}
 
           {/* Image */}
@@ -104,11 +142,13 @@ export default function BlogDetailsPage() {
 
           {/* Date */}
           <p className="text-sm text-gray-500 mb-6">
-            {new Date(data.createdAt).toLocaleDateString("en-GB", {
-              day: "2-digit",
-              month: "short",
-              year: "numeric",
-            })}
+            <time dateTime={data.createdAt}>
+              {new Date(data.createdAt).toLocaleDateString("en-GB", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric",
+              })}
+            </time>
           </p>
 
           {/* Description */}
@@ -116,22 +156,19 @@ export default function BlogDetailsPage() {
             <div
               className="prose max-w-none prose-blue text-black"
               dangerouslySetInnerHTML={{ __html: data.description }}
-            ></div>
+            />
           )}
-        </div>
+        </article>
 
         {/* Right: Blog List */}
-        {/* Right: Blog List */}
-        <div className="lg:col-span-1">
+        <aside className="lg:col-span-1">
           <div className="sticky top-12">
-            {" "}
-            {/* 👈 Keeps sidebar fixed */}
-            <h3 className="text-2xl font-bold text-gray-800 mb-4 tracking-wide">
+            <h2 className="text-2xl font-bold text-gray-800 mb-4 tracking-wide">
               Latest Blogs
-            </h3>
+            </h2>
             <div className="flex flex-col gap-4">
-              {blogs.length > 0 ? (
-                blogs.map((blog) => (
+              {latestBlogs.length > 0 ? (
+                latestBlogs.map((blog) => (
                   <Link
                     href={`/blogs/${blog.slug}`}
                     key={blog._id}
@@ -140,20 +177,26 @@ export default function BlogDetailsPage() {
                     <img
                       src={blog.image}
                       alt={blog.title}
-                      className="w-20 h-20 object-cover rounded-md"
+                      loading="lazy"
+                      className="w-20 h-20 object-cover rounded-md shrink-0"
                     />
                     <div>
-                      <h4 className="text-sm font-semibold text-gray-800 leading-snug">
+                      <h3 className="text-sm font-semibold text-gray-800 leading-snug">
                         {blog.title.length > 50
                           ? blog.title.slice(0, 50) + "..."
                           : blog.title}
-                      </h4>
+                      </h3>
                       <p className="text-xs text-gray-700 mt-1">
-                        {new Date(blog.createdAt).toLocaleDateString("en-GB", {
-                          day: "2-digit",
-                          month: "short",
-                          year: "numeric",
-                        })}
+                        <time dateTime={blog.createdAt}>
+                          {new Date(blog.createdAt).toLocaleDateString(
+                            "en-GB",
+                            {
+                              day: "2-digit",
+                              month: "short",
+                              year: "numeric",
+                            },
+                          )}
+                        </time>
                       </p>
                     </div>
                   </Link>
@@ -163,8 +206,8 @@ export default function BlogDetailsPage() {
               )}
             </div>
           </div>
-        </div>
+        </aside>
       </div>
-    </>
+    </div>
   );
 }

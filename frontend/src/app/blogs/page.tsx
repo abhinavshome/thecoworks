@@ -1,116 +1,154 @@
-"use client";
-import React, { useEffect, useState } from "react";
-import axios from "axios";
+import React from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarDays, Clock } from "lucide-react"; // for icons
+import { CalendarDays, Clock } from "lucide-react";
+import { SITE_URL } from "@/app/filters/lib";
+import { buildBlogsListJsonLd, fetchBlogs, stripHtml } from "./lib";
 
-interface BlogType {
-  _id: string;
-  title: string;
-  slug: string;
-  image: string;
-  short_description: string;
-  description: string;
-  createdAt: string;
-  readTime?: string; // optional
+export const dynamic = "force-dynamic";
+
+const PAGE_LIMIT = 9;
+
+interface PageProps {
+  searchParams: Promise<{ page?: string | string[] }>;
 }
 
-const url = process.env.NEXT_PUBLIC_BASE_URL;
+function parsePage(rawPage?: string | string[]): number {
+  const value = Array.isArray(rawPage) ? rawPage[0] : rawPage;
+  const parsed = Number.parseInt(value ?? "1", 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
+}
 
-const Page: React.FC = () => {
-  const [data, setData] = useState<BlogType[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
+function getPageHref(pageNumber: number): string {
+  return pageNumber <= 1 ? "/blogs" : `/blogs?page=${pageNumber}`;
+}
 
-  const limit = 9;
+export async function generateMetadata({
+  searchParams,
+}: PageProps): Promise<Metadata> {
+  const { page: rawPage } = await searchParams;
+  const page = parsePage(rawPage);
+  const title =
+    page > 1
+      ? `The Coworks Blogs - Page ${page} | Workspace Insights & Updates`
+      : "The Coworks Blogs | Workspace Insights, Tips & Industry Updates";
+  const description =
+    "Explore insights, guides, and industry updates on coworking spaces, managed offices, and commercial real estate in India from The Coworks.";
+  const canonicalUrl =
+    page > 1 ? `${SITE_URL}/blogs?page=${page}` : `${SITE_URL}/blogs`;
 
-  useEffect(() => {
-    setLoading(true);
-    axios
-      .get(`${url}/blog-get?page=${page}&limit=${limit}`)
-      .then((res) => {
-        if (res.data.success) {
-          setData(res.data.data);
-          setTotalPages(res.data.pagination?.totalPages || 1);
-        }
-      })
-      .catch((err) => console.log("Fetch Error:", err))
-      .finally(() => setLoading(false));
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }, [page]);
-
-  const handlePrevPage = () => {
-    if (page > 1) setPage((prev) => prev - 1);
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: canonicalUrl,
+    },
+    openGraph: {
+      title,
+      description,
+      url: canonicalUrl,
+      siteName: "The Coworks",
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+    },
   };
+}
 
-  const handleNextPage = () => {
-    if (page < totalPages) setPage((prev) => prev + 1);
-  };
+export default async function BlogsPage({ searchParams }: PageProps) {
+  const { page: rawPage } = await searchParams;
+  const page = parsePage(rawPage);
+  const { data, pagination } = await fetchBlogs(page, PAGE_LIMIT);
+  const totalPages = pagination.totalPages || 1;
+  const canonicalUrl =
+    page > 1 ? `${SITE_URL}/blogs?page=${page}` : `${SITE_URL}/blogs`;
+  const jsonLd = buildBlogsListJsonLd(data, canonicalUrl);
 
   return (
     <div className="py-10 px-4 md:px-24 xl:max-w-[1500px] mx-auto">
-      <h2 className="text-4xl font-bold text-center text-gray-800 tracking-wide mb-2">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
+
+      <h1 className="text-4xl font-bold text-center text-gray-800 tracking-wide mb-2">
         The Coworks Blogs
-      </h2>
+      </h1>
       <p className="text-center text-gray-600 text-md md:text-md mb-10">
-    Explore insights, stories, and updates from the world of The Coworks — <span className="font-semibold">Innovate · Inspire · Impact</span>
+        Explore insights, stories, and updates from the world of The Coworks —{" "}
+        <span className="font-semibold">Innovate · Inspire · Impact</span>
       </p>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {loading ? (
-          <p className="col-span-3 text-center py-10">Loading...</p>
-        ) : data.length > 0 ? (
-          data.map((item) => (
-            <Link href={`/blogs/${item.slug}`} key={item._id}>
-              <div className="bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition duration-300 cursor-pointer h-[440px] flex flex-col">
-                {/* Blog Image */}
-                <div className="h-48 w-full overflow-hidden">
-                  <img
-                    src={item.image}
-                    alt={item.title}
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-
-                {/* Blog Content */}
-                <div className="flex flex-col flex-1 p-5">
-                  {/* Date & Read Time */}
-                  <div className="flex items-center gap-4 text-gray-500 text-sm mb-3">
-                    <div className="flex items-center gap-1">
-                      <CalendarDays size={16} />
-                      {new Date(item.createdAt).toLocaleDateString("en-GB", {
-                        day: "2-digit",
-                        month: "short",
-                        year: "numeric",
-                      })}
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Clock size={16} />
-                      {item.readTime || "5 min read"}
-                    </div>
+        {data.length > 0 ? (
+          data.map((item) => {
+            const excerpt = stripHtml(item.short_description);
+            return (
+              <article
+                key={item._id}
+                className="bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition duration-300 h-[440px] flex flex-col"
+              >
+                <Link
+                  href={`/blogs/${item.slug}`}
+                  className="flex flex-col h-full"
+                >
+                  {/* Blog Image */}
+                  <div className="h-48 w-full overflow-hidden shrink-0">
+                    <img
+                      src={item.image}
+                      alt={item.title}
+                      loading="lazy"
+                      className="h-full w-full object-cover"
+                    />
                   </div>
 
-                  {/* Title */}
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2 line-clamp-2">
-                    {item.title}
-                  </h3>
+                  {/* Blog Content */}
+                  <div className="flex flex-col flex-1 p-5">
+                    {/* Date & Read Time */}
+                    <div className="flex items-center gap-4 text-gray-500 text-sm mb-3">
+                      <time
+                        dateTime={item.createdAt}
+                        className="flex items-center gap-1"
+                      >
+                        <CalendarDays size={16} />
+                        {new Date(item.createdAt).toLocaleDateString("en-GB", {
+                          day: "2-digit",
+                          month: "short",
+                          year: "numeric",
+                        })}
+                      </time>
+                      <div className="flex items-center gap-1">
+                        <Clock size={16} />
+                        {item.readTime || "5 min read"}
+                      </div>
+                    </div>
 
-                  {/* Short Description */}
-                  <p className="text-sm text-gray-600 line-clamp-3 flex-1">
-                    {item.short_description}
-                  </p>
+                    {/* Title */}
+                    <h2 className="text-lg font-semibold text-gray-900 mb-2 line-clamp-2">
+                      {item.title}
+                    </h2>
 
-                  {/* Read More Button */}
-                  <div className="mt-4">
-                    <span className="inline-block bg-gradient-to-r from-pink-500 to-purple-600 text-white px-4 py-2 rounded-full text-sm font-medium shadow hover:opacity-90 transition">
-                      Read More →
-                    </span>
+                    {/* Short Description */}
+                    <p className="text-sm text-gray-600 line-clamp-3 flex-1">
+                      {excerpt}
+                    </p>
+
+                    {/* Read More CTA */}
+                    <div className="mt-4">
+                      <span className="inline-block bg-gradient-to-r from-pink-500 to-purple-600 text-white px-4 py-2 rounded-full text-sm font-medium shadow hover:opacity-90 transition">
+                        Read More →
+                      </span>
+                    </div>
                   </div>
-                </div>
-              </div>
-            </Link>
-          ))
+                </Link>
+              </article>
+            );
+          })
         ) : (
           <h2 className="text-xl text-center text-gray-700 font-medium col-span-3">
             No Blogs Available
@@ -119,40 +157,64 @@ const Page: React.FC = () => {
       </div>
 
       {totalPages > 1 && (
-        <div className="flex flex-wrap justify-center mt-10 gap-2">
-          <button
-            onClick={handlePrevPage}
-            disabled={page === 1}
-            className="px-3 py-1 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded disabled:opacity-50"
-          >
-            Prev
-          </button>
-
-          {Array.from({ length: totalPages }, (_, i) => (
-            <button
-              key={i}
-              onClick={() => setPage(i + 1)}
-              className={`px-3 py-1 rounded font-medium ${
-                page === i + 1
-                  ? "bg-gradient-to-r from-pink-500 to-purple-600 text-white"
-                  : "bg-gray-200 hover:bg-gray-300 text-gray-700"
-              }`}
+        <nav
+          aria-label="Pagination"
+          className="flex flex-wrap justify-center mt-10 gap-2"
+        >
+          {page > 1 ? (
+            <Link
+              href={getPageHref(page - 1)}
+              rel="prev"
+              className="px-3 py-1 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded"
             >
-              {i + 1}
-            </button>
-          ))}
+              Prev
+            </Link>
+          ) : (
+            <span
+              aria-disabled="true"
+              className="px-3 py-1 bg-gray-200 text-gray-700 rounded opacity-50"
+            >
+              Prev
+            </span>
+          )}
 
-          <button
-            onClick={handleNextPage}
-            disabled={page === totalPages}
-            className="px-3 py-1 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded disabled:opacity-50"
-          >
-            Next
-          </button>
-        </div>
+          {Array.from({ length: totalPages }, (_, i) => {
+            const pageNum = i + 1;
+            const isActive = page === pageNum;
+            return (
+              <Link
+                key={pageNum}
+                href={getPageHref(pageNum)}
+                aria-current={isActive ? "page" : undefined}
+                className={`px-3 py-1 rounded font-medium ${
+                  isActive
+                    ? "bg-gradient-to-r from-pink-500 to-purple-600 text-white"
+                    : "bg-gray-200 hover:bg-gray-300 text-gray-700"
+                }`}
+              >
+                {pageNum}
+              </Link>
+            );
+          })}
+
+          {page < totalPages ? (
+            <Link
+              href={getPageHref(page + 1)}
+              rel="next"
+              className="px-3 py-1 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded"
+            >
+              Next
+            </Link>
+          ) : (
+            <span
+              aria-disabled="true"
+              className="px-3 py-1 bg-gray-200 text-gray-700 rounded opacity-50"
+            >
+              Next
+            </span>
+          )}
+        </nav>
       )}
     </div>
   );
-};
-
-export default Page;
+}
