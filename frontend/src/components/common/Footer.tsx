@@ -158,7 +158,14 @@ const Footer = () => {
           </div>
 
           <div className="col-span-2 sm:col-span-1">
-            <Link href="/" className="inline-block mb-3">
+            <Link href="/" className="inline-flex items-center gap-2 mb-3">
+              <Image
+                src="/logo-mark.svg"
+                alt=""
+                width={26}
+                height={26}
+                className="shrink-0"
+              />
               <Image
                 src="/logo.png"
                 alt="The Coworks"

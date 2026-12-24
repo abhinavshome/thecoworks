@@ -126,7 +126,19 @@ export default function Header() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-16 gap-4">
         {/* Left: Logo + Location Search */}
         <div className="flex items-center gap-5 min-w-0">
-          <Link href="/" onClick={handleLinkClick} className="shrink-0">
+          <Link
+            href="/"
+            onClick={handleLinkClick}
+            className="shrink-0 flex items-center"
+          >
+            <Image
+              src="/logo-mark.svg"
+              alt=""
+              width={28}
+              height={28}
+              className="shrink-0"
+              priority
+            />
             <Image
               src="/logo.png"
               alt="The Coworks"
@@ -250,7 +262,18 @@ export default function Header() {
       >
         {/* Sidebar Header */}
         <div className="flex justify-between items-center px-4 h-16 border-b border-gray-200">
-          <Link href="/" onClick={handleLinkClick}>
+          <Link
+            href="/"
+            onClick={handleLinkClick}
+            className="flex items-center gap-2"
+          >
+            <Image
+              src="/logo-mark.svg"
+              alt=""
+              width={26}
+              height={26}
+              className="shrink-0"
+            />
             <Image
               src="/logo.png"
               alt="The Coworks"
