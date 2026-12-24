@@ -3,7 +3,6 @@
 import React, { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { MdChevronRight } from "react-icons/md";
 import Section1 from "../../../components/details/Section1/Section1";
 import Section2 from "@/components/details/Section2/Section2";
 import { addRecentlyViewed } from "@/utils/recentlyViewed";
@@ -13,6 +12,15 @@ const url = process.env.NEXT_PUBLIC_BASE_URL;
 const listingTypeLabel: Record<string, string> = {
   coworking: "Coworking",
   managed_office: "Managed Office",
+  office_space: "Office Space",
+};
+
+const formatTypeLabel = (listingType?: string) => {
+  if (!listingType) return null;
+  return (
+    listingTypeLabel[listingType.toLowerCase()] ??
+    listingType.replace(/[_-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())
+  );
 };
 
 const Page = () => {
@@ -43,50 +51,76 @@ const Page = () => {
     }
   }, [slug]);
 
-  const typeLabel = listingData?.listing_type
-    ? (listingTypeLabel[listingData.listing_type] ?? listingData.listing_type)
-    : null;
+  const typeLabel = formatTypeLabel(listingData?.listing_type);
 
   const cityLabel = listingData?.city ?? city;
 
   return (
-    <div className="mt-3 md:mx-10 mx-2">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-8">
       {/* Breadcrumb */}
-      <nav className="flex items-center flex-wrap gap-1 text-sm text-gray-500 mb-3 px-1">
-        <Link href="/" className="hover:text-gray-800 transition-colors">
+      <nav
+        aria-label="Breadcrumb"
+        className="flex items-center flex-wrap gap-2 text-xs sm:text-sm text-gray-500 mb-5"
+      >
+        <Link href="/" className="hover:text-gray-900 transition-colors">
           Home
         </Link>
-        {/* <MdChevronRight className="text-gray-400" /> */}
-        {/* <Link
-          href="/listing-dashboard"
-          className="hover:text-gray-800 transition-colors"
-        >
-          Listings
-        </Link> */}
-        {/* {typeLabel && (
+        {typeLabel ? (
           <>
-            <MdChevronRight className="text-gray-400" />
-            <span className="text-gray-500">{typeLabel}</span>
+            <span aria-hidden="true" className="text-gray-400">
+              /
+            </span>
+            <Link
+              href={`/filters?listing_type=${encodeURIComponent(listingData.listing_type)}`}
+              className="hover:text-gray-900 transition-colors"
+            >
+              {typeLabel}
+            </Link>
           </>
-        )} */}
-        {cityLabel && (
-          <>
-            <MdChevronRight className="text-gray-400" />
-            <span className="text-gray-500">{cityLabel}</span>
-          </>
+        ) : (
+          cityLabel && (
+            <>
+              <span aria-hidden="true" className="text-gray-400">
+                /
+              </span>
+              <Link
+                href={`/filters?city=${encodeURIComponent(cityLabel)}`}
+                className="hover:text-gray-900 transition-colors capitalize"
+              >
+                {cityLabel}
+              </Link>
+            </>
+          )
         )}
         {listingData?.title && (
           <>
-            <MdChevronRight className="text-gray-400" />
-            <span className="text-gray-800 font-medium truncate max-w-xs">
+            <span aria-hidden="true" className="text-gray-400">
+              /
+            </span>
+            <span className="text-gray-800 truncate max-w-xs sm:max-w-md">
               {listingData.title}
             </span>
           </>
         )}
       </nav>
 
-      {listingData ? <Section1 data={listingData} /> : <p>Loading...</p>}
-      {listingData ? <Section2 data={listingData} /> : <p>Loading...</p>}
+      {listingData ? (
+        <>
+          <Section1 data={listingData} />
+          <Section2 data={listingData} />
+        </>
+      ) : (
+        <div className="animate-pulse space-y-4">
+          <div className="h-8 w-72 bg-gray-200 rounded" />
+          <div className="h-4 w-48 bg-gray-200 rounded" />
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-3 h-[280px] sm:h-[360px] md:h-[400px] lg:h-[460px]">
+            <div className="md:col-span-2 md:row-span-2 bg-gray-200 rounded-2xl" />
+            <div className="hidden md:block bg-gray-200 rounded-2xl" />
+            <div className="hidden md:block md:row-span-2 bg-gray-200 rounded-2xl" />
+            <div className="hidden md:block bg-gray-200 rounded-2xl" />
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -1,13 +1,11 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import { ImLocation2 } from "react-icons/im";
 import * as MdIcons from "react-icons/md";
 import { MdLocationCity, MdOutlineHomeWork } from "react-icons/md";
 import { FaKey, FaRulerCombined, FaRegCalendarCheck } from "react-icons/fa";
 import { BsFillHouseGearFill } from "react-icons/bs";
 import { TbLayoutSidebarLeftExpandFilled } from "react-icons/tb";
-const url = process.env.NEXT_PUBLIC_BASE_URL;
 import { FaChartArea } from "react-icons/fa";
 import { CiSquareAlert } from "react-icons/ci";
 import { LuLampFloor } from "react-icons/lu";
@@ -15,6 +13,36 @@ import { TbFaceId } from "react-icons/tb";
 import { GiLift } from "react-icons/gi";
 import { GiFloorHatch } from "react-icons/gi";
 import { FaHandsWash } from "react-icons/fa";
+
+const url = process.env.NEXT_PUBLIC_BASE_URL;
+
+const SPACE_TYPE_LABELS: Record<string, string> = {
+  ready_to_move: "Ready To Move",
+  bare_shell: "Bare Shell",
+};
+
+const formatSpaceType = (value?: string) => {
+  if (!value) return "";
+  const normalized = value.trim().toLowerCase();
+  return (
+    SPACE_TYPE_LABELS[normalized] ??
+    value
+      .replace(/[_-]+/g, " ")
+      .trim()
+      .toLowerCase()
+      .replace(/\b\w/g, (c) => c.toUpperCase())
+  );
+};
+
+const formatSaleCategory = (value?: string | string[]) => {
+  if (Array.isArray(value)) {
+    return value
+      .map((item) => (typeof item === "string" ? item.trim() : ""))
+      .filter(Boolean)
+      .join(", ");
+  }
+  return typeof value === "string" ? value.trim() : "";
+};
 
 const Section2 = ({ data }: { data: any }) => {
   const allAmenities = [
@@ -125,32 +153,11 @@ const Section2 = ({ data }: { data: any }) => {
     }
   };
   return (
-    <div className="py-4 px-4 relative flex flex-col md:flex-row gap-6">
+    <div className="py-6 relative flex flex-col md:flex-row gap-8">
       {/* Left Side */}
       <div className="w-full md:w-2/3">
-        {/* Title */}
-        <h2 className="text-2xl text-gray-600 font-semibold mb-1">
-          {data?.title || "Spring House Janakpuri"}
-        </h2>
-        <p className="text-gray-600 flex text-sm items-center">
-          {data?.landmark}, {data?.city}
-          <a
-            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-              data?.full_address,
-            )}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="ml-2 text-black hover:underline flex items-center"
-          >
-            <ImLocation2 className="text-black mr-1" />
-            View on Map
-          </a>
-        </p>
-
-        <p className="text-md font-bold text-gray-600 mt-1">₹ {data?.rent}</p>
-
         {/* About */}
-        <div className="mt-6 border-t border-gray-200 text-gray-600 pt-4">
+        <div className="text-gray-600">
           <h3 className="text-lg font-semibold mb-2">About this property</h3>
           <p className="text-gray-700 text-sm leading-relaxed">
             {data?.description || ""}
@@ -163,7 +170,9 @@ const Section2 = ({ data }: { data: any }) => {
                 <MdOutlineHomeWork className="text-xl text-gray-600 mt-1" />
                 <div>
                   <div className="text-gray-500">Space Type</div>
-                  <div className="font-medium">{data?.space_type}</div>
+                  <div className="font-medium">
+                    {formatSpaceType(data?.space_type)}
+                  </div>
                 </div>
               </div>
               <div className="flex items-start gap-3 p-4 border border-gray-200 rounded-md">
@@ -184,7 +193,9 @@ const Section2 = ({ data }: { data: any }) => {
                 <FaKey className="text-xl text-gray-600 mt-1" />
                 <div>
                   <div className="text-gray-500">Sale Category</div>
-                  <div className="font-medium">{data?.category_name}</div>
+                  <div className="font-medium">
+                    {formatSaleCategory(data?.category_name)}
+                  </div>
                 </div>
               </div>
             </div>

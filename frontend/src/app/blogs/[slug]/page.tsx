@@ -2,11 +2,8 @@
 import React, { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import axios from "axios";
-import { Poppins } from "next/font/google";
 import Head from "next/head";
 import Link from "next/link";
-
-const poppins = Poppins({ weight: ["400", "500", "700"], subsets: ["latin"] });
 
 interface BlogType {
   _id: string;
@@ -85,7 +82,7 @@ export default function BlogDetailsPage() {
         <div className="lg:col-span-2">
           {/* Title */}
           <h1
-            className={`${poppins.className} text-3xl md:text-4xl font-bold text-gray-800 mb-4`}
+            className="text-3xl md:text-4xl font-bold text-gray-800 mb-4"
           >
             {data.title}
           </h1>
